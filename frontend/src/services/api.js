@@ -37,8 +37,8 @@ export const addCrypto = (data) =>
     body: JSON.stringify(data)
   }).then(handleResponse);
 
-export const deleteCrypto = (id) => 
-  fetch(`${API}/portfolio/delete/${id}`, {
+export const deleteCrypto = (id, password) => 
+  fetch(`${API}/portfolio/delete/${id}?password=${encodeURIComponent(password)}`, {
     method: "DELETE"
   }).then(handleResponse).catch(err => {
     console.error("Delete failed:", err);
@@ -74,3 +74,11 @@ export const getMarketGlobal = () =>
     console.error("Market data fetch failed:", err);
     return [];
   });
+
+export const downloadReport = (username, accountPassword) => {
+  const url = `${API}/report/download/${username}?accountPassword=${encodeURIComponent(accountPassword)}`;
+  return fetch(url).then(res => {
+    if (!res.ok) throw new Error("Report download failed. Check credentials.");
+    return res.blob();
+  });
+};

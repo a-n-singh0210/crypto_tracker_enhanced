@@ -19,6 +19,9 @@ public class UserService {
         if (user.getUsername() == null || user.getUsername().trim().isEmpty()) {
             return "Username cannot be empty";
         }
+        if (user.getEmail() == null || !user.getEmail().contains("@")) {
+            return "Valid email is required";
+        }
         if (user.getPassword() == null || user.getPassword().length() < 6) {
             return "Password must be at least 6 characters long";
         }
@@ -29,6 +32,19 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
         return "User registered successfully";
+    }
+
+    public boolean verifyPassword(String username, String password) {
+        User existing = userRepository.findByUsername(username);
+        if (existing == null) {
+            System.out.println("Verification failed: User " + username + " not found.");
+            return false;
+        }
+        boolean matches = passwordEncoder.matches(password, existing.getPassword());
+        if (!matches) {
+            System.out.println("Verification failed: Password mismatch for user " + username);
+        }
+        return matches;
     }
 
     public String login(User user) {

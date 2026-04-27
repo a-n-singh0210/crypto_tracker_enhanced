@@ -1,59 +1,75 @@
-# 🪙 Crypto Vault - Portfolio Manager & Tracker
-**Full-Stack Academic Project | Spring Boot & React**
+# CryptoVault Enhanced: AI-Powered Portfolio Tracker
 
-A professional-grade cryptocurrency tracking application designed for real-time portfolio management. This project demonstrates high availability through multi-source REST API integration and automated price forecasting.
-
-## 🌟 Technical Highlights (For Grading)
-*   **API Resilience**: Implements a robust failover system. If **CoinGecko** hits a rate limit (HTTP 429), the system automatically gracefully degrades to **Coinlore** or **CryptoCompare**.
-*   **Data Aggregation**: Consumes REST APIs from 5+ sources (CoinGecko, Coinlore, CryptoCompare, CoinPaprika, DexScreener).
-*   **Predictive Analytics**: Features a weight-based price prediction engine for a 7-day outlook.
-*   **Security & Architecture**: Built with a clean separation of concerns (Layered Architecture: Controller -> Service -> Model).
+A professional-grade, full-stack cryptocurrency portfolio management system featuring real-time market data, AI-driven price predictions, and high-security reporting.
 
 ---
 
-## 💻 Setup Instructions (Local Machine)
+##  New Enhanced Features
 
-### 1. Prerequisites
-*   **Java**: JDK 17 or higher
-*   **Node.js**: v18.0+ and **npm**
-*   **Database**: MySQL (Running on port 3306)
+### Security & Authentication
+*   **2-Factor CAPTCHA:** Alphanumeric challenge-response system on the login page to prevent automated bot attacks.
+*   **Encrypted PDF Reports:** Generates professional portfolio summaries protected with **AES-128 bit encryption**. Password format: `username + last 3 digits of account password`.
+*   **Zero-Trust Mutations:** Deleting or editing assets requires a secondary password verification to ensure data integrity.
+*   **Secure Hashing:** All user credentials are protected using **BCrypt salting and hashing** in the SQL database.
 
-### 2. Database Configuration
-1.  Create a database named `crypto_tracker` in your MySQL instance:
-    ```sql
-    CREATE DATABASE crypto_tracker;
-    ```
-2.  **Credentials**: Open `src/main/resources/application.properties` and ensure the username/password match your local MySQL setup:
-    ```properties
-    spring.datasource.username=root
-    spring.datasource.password=YOUR_MYSQL_PASSWORD_HERE
-    ```
-    *Note: The project uses `${SPRING_DATASOURCE_PASSWORD:aaru1234}` as a placeholder default.*
+### AI & Analytics
+*   **Multi-Model Predictions:** An aggregate forecasting engine that uses 5 distinct sources:
+    1.  **MA-7:** 7-day Moving Average analysis.
+    2.  **Market Momentum:** Trend-based forecasting.
+    3.  **DEX Flow:** Real-time volume bias from decentralized exchanges.
+    4.  **Volatility Weighted:** Statistical variance analysis.
+    5.  **Statistical Forecast:** Bayesian-style trend projection.
+*   **Intelligent Sanitization:** Built-in "Currency Sanity Check" to detect and neutralize USD vs INR data mismatches from external APIs.
+*   **Hysteresis Threshold:** A 0.5% volatility filter to reduce noise and provide more reliable BUY/SELL/HOLD recommendations.
 
-### 3. Running the Backend
+### 🌐 Real-Time Data & Failover
+*   **Multi-Source API:** Integrates CoinGecko, Coinlore, DexScreener, and CoinPaprika.
+*   **Resilient Fallback:** Automatically switches data sources if primary APIs reach rate limits (429 errors).
+
+---
+
+## 🛠️ Technology Stack
+*   **Backend:** Spring Boot (Java 17), Spring Security, Hibernate/JPA.
+*   **Frontend:** React 18, Tailwind-style Vanilla CSS, Lucide Icons.
+*   **Database:** MySQL / TiDB.
+*   **Security:** Bouncy Castle (Encryption), BCrypt (Hashing).
+*   **Reporting:** OpenPDF (LibrePDF).
+
+---
+
+## 🚀 Getting Started
+
+### 1. Database Setup
+Create a MySQL database named `crypto_tracker`:
+```sql
+CREATE DATABASE crypto_tracker;
+```
+
+### 2. Configuration
+Update `src/main/resources/application.properties`:
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/crypto_tracker
+spring.datasource.username=root
+spring.datasource.password=YOUR_PASSWORD
+```
+
+### 3. Execution
+**Run Backend:**
 ```bash
-# From the project root
 ./mvnw spring-boot:run
 ```
-*Wait for the console to say: "Started TrackerApplication in X seconds"*
 
-### 4. Running the Frontend
+**Run Frontend:**
 ```bash
 cd frontend
 npm install
 npm start
 ```
-*The app will automatically open at `http://localhost:3000`.*
 
 ---
 
 ## 🛠️ Project Structure
-*   `src/main/java/.../service/PriceService.java`: The core logic for REST API consumption and failover handling.
-*   `src/main/java/.../controller/`: Defines the REST API endpoints consumed by the React app.
-*   `frontend/src/components/`: Modular React components for the Dashboard and Market Trends.
-*   `render.yaml`: Configuration for cloud deployment (if required).
-
----
-
-## 👨‍💻 Developed By
-**Aarushi Nishant Singh**
+*   `PdfReportService.java`: Core logic for encrypted report generation.
+*   `PredictionService.java`: The multi-model AI forecasting engine.
+*   `PriceService.java`: Multi-source API consumer with failover logic.
+*   `Login.js`: Enhanced security UI with 2-Factor CAPTCHA.

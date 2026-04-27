@@ -13,8 +13,15 @@ public class PortfolioService {
     @Autowired
     private PortfolioRepository repo;
 
+    @Autowired
+    private UserService userService;
+
     // Add crypto
     public String addCrypto(Portfolio p) {
+        // Verify password
+        if (p.getPassword() == null || !userService.verifyPassword(p.getUsername(), p.getPassword())) {
+            return "Invalid password";
+        }
         repo.save(p);
         return "Crypto added";
     }
@@ -29,6 +36,11 @@ public class PortfolioService {
         Portfolio p = repo.findById(id).orElse(null);
 
         if (p == null) return "Not found";
+
+        // Verify password
+        if (updated.getPassword() == null || !userService.verifyPassword(p.getUsername(), updated.getPassword())) {
+            return "Invalid password";
+        }
 
         // Preserve username and cryptoName if not provided in update
         p.setQuantity(updated.getQuantity());
@@ -49,7 +61,15 @@ public class PortfolioService {
     }
 
     // Delete crypto
-    public String deleteCrypto(Long id) {
+    public String deleteCrypto(Long id, String password) {
+        Portfolio p = repo.findById(id).orElse(null);
+        if (p == null) return "Not found";
+
+        // Verify password
+        if (password == null || !userService.verifyPassword(p.getUsername(), password)) {
+            return "Invalid password";
+        }
+
         repo.deleteById(id);
         return "Deleted successfully";
     }

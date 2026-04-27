@@ -6,10 +6,15 @@ import org.springframework.stereotype.Service;
 public class RecommendationService {
 
     public String getRecommendation(double currentPrice, double predictedPrice) {
+        if (currentPrice <= 0)
+            return "SELL";
 
-        if (predictedPrice > currentPrice) {
+        double changePercent = (predictedPrice - currentPrice) / currentPrice;
+
+        // Threshold of 0.5% for more sensitive recommendations
+        if (changePercent > 0.005) {
             return "BUY";
-        } else if (predictedPrice < currentPrice) {
+        } else if (changePercent < -0.005) {
             return "SELL";
         } else {
             return "HOLD";

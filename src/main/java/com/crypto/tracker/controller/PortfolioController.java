@@ -35,7 +35,7 @@ public class PortfolioController {
 
     // Delete
     @DeleteMapping("/delete/{id}")
-    public String delete(@PathVariable Long id) {
-        return service.deleteCrypto(id);
+    public String delete(@PathVariable Long id, @RequestParam String password) {
+        return service.deleteCrypto(id, password);
     }
 }

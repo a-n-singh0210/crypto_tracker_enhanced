@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
-import { getPortfolio, getAnalytics, getPredictions, deleteCrypto, updateCrypto } from "../services/api";
+import { getPortfolio, getAnalytics, getPredictions, deleteCrypto, updateCrypto, downloadReport } from "../services/api";
 import AddCryptoForm from "./AddCryptoForm";
 import Layout from "./Layout";
 import AllocationChart from "./AllocationChart";
 import PredictionTrendChart from "./PredictionTrendChart";
 import MarketTrends from "./MarketTrends";
-import { TrendingUp, TrendingDown, Wallet, PieChart as PieChartIcon, Trash2, Edit3, Check, X, PlusCircle } from 'lucide-react';
+import { TrendingUp, TrendingDown, Wallet, PieChart as PieChartIcon, Trash2, Edit3, Check, X, PlusCircle, FileText } from 'lucide-react';
 
 export default function Dashboard({ username = "test", onLogout }) {
   const [portfolio, setPortfolio] = useState([]);
@@ -15,6 +15,7 @@ export default function Dashboard({ username = "test", onLogout }) {
   const [loading, setLoading] = useState(true);
   const [editingAsset, setEditingAsset] = useState(null);
   const [editFormData, setEditFormData] = useState({ quantity: "", buyPrice: "" });
+  const [downloading, setDownloading] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -35,14 +36,24 @@ export default function Dashboard({ username = "test", onLogout }) {
   }, [username]);
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this specific holding?")) {
-      try {
-        await deleteCrypto(id);
+    const password = window.prompt("Please enter your password to confirm deletion:");
+    if (password === null) return; // User cancelled
+    
+    if (password.trim() === "") {
+      alert("Password is required");
+      return;
+    }
+
+    try {
+      const response = await deleteCrypto(id, password);
+      if (response === "Invalid password") {
+        alert("Incorrect password. Action denied.");
+      } else {
         loadData();
-      } catch (error) {
-        console.error("Delete failed:", error);
-        alert("Failed to delete asset.");
       }
+    } catch (error) {
+      console.error("Delete failed:", error);
+      alert("Failed to delete asset.");
     }
   };
 
@@ -53,16 +64,54 @@ export default function Dashboard({ username = "test", onLogout }) {
 
   const handleUpdate = async (e) => {
     e.preventDefault();
+    const password = window.prompt("Please enter your password to confirm changes:");
+    if (password === null) return; // User cancelled
+
+    if (password.trim() === "") {
+      alert("Password is required");
+      return;
+    }
+
     try {
-      await updateCrypto(editingAsset.id, {
+      const response = await updateCrypto(editingAsset.id, {
         quantity: parseFloat(editFormData.quantity),
-        buyPrice: parseFloat(editFormData.buyPrice)
+        buyPrice: parseFloat(editFormData.buyPrice),
+        password: password
       });
-      setEditingAsset(null);
-      loadData();
+
+      if (response === "Invalid password") {
+        alert("Incorrect password. Changes not applied.");
+      } else {
+        setEditingAsset(null);
+        loadData();
+      }
     } catch (error) {
       console.error("Update failed:", error);
       alert("Failed to update asset.");
+    }
+  };
+
+  const handleDownload = async () => {
+    const accPass = window.prompt("To verify identity, enter your Account Password:");
+    if (!accPass) return;
+
+    setDownloading(true);
+    try {
+      const blob = await downloadReport(username, accPass);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Crypto_Report_${username}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      
+      const lastThree = accPass.length >= 3 ? accPass.substring(accPass.length - 3) : accPass;
+      alert(`Report downloaded! \nYour PDF Password is: ${username}${lastThree}`);
+    } catch (error) {
+      alert("Download failed: " + error.message);
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -189,9 +238,18 @@ export default function Dashboard({ username = "test", onLogout }) {
             <h3 className="text-xl font-bold">Manage Holdings</h3>
             <p className="text-xs text-gray-500">Edit or remove specific entries</p>
           </div>
-          <button id="add-asset-btn" onClick={() => setActiveTab('add')} className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2">
-            <PlusCircle size={16} /> Add New Entry
-          </button>
+          <div className="flex gap-4">
+            <button 
+              onClick={handleDownload} 
+              disabled={downloading}
+              className="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 border border-gray-600"
+            >
+              <FileText size={16} /> {downloading ? "Generating..." : "Download PDF Report"}
+            </button>
+            <button id="add-asset-btn" onClick={() => setActiveTab('add')} className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2">
+              <PlusCircle size={16} /> Add New Entry
+            </button>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full" id="portfolio-table">

@@ -6,28 +6,38 @@ export default function AddCryptoForm({ username, refresh }) {
   const [cryptoName, setCryptoName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [buyPrice, setBuyPrice] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!cryptoName || !quantity || !buyPrice) return;
+    if (!cryptoName || !quantity || !buyPrice || !password) {
+      setError("All fields, including password, are required.");
+      return;
+    }
     
     setLoading(true);
     setError(null);
     
     try {
-      await addCrypto({ 
+      const response = await addCrypto({ 
         cryptoName, 
         quantity: parseFloat(quantity), 
         buyPrice: parseFloat(buyPrice), 
-        username 
+        username,
+        password: password
       });
 
-      setCryptoName("");
-      setQuantity("");
-      setBuyPrice("");
-      refresh();
+      if (response === "Invalid password") {
+        setError("Incorrect password. Action denied.");
+      } else {
+        setCryptoName("");
+        setQuantity("");
+        setBuyPrice("");
+        setPassword("");
+        refresh();
+      }
     } catch (err) {
       console.error("Add failed:", err);
       setError(err.message || "Failed to add crypto. Check if all fields are correct.");
@@ -84,6 +94,19 @@ export default function AddCryptoForm({ username, refresh }) {
               required
             />
           </div>
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-[10px] text-gray-400 uppercase font-bold tracking-widest ml-1">Confirm Password</label>
+          <input 
+            id="confirm-password-input"
+            type="password"
+            placeholder="Enter password to confirm" 
+            value={password} 
+            onChange={e => setPassword(e.target.value)} 
+            className="w-full p-4 rounded-2xl bg-gray-900/40 text-white border border-gray-700/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all placeholder:text-gray-600 font-medium"
+            required
+          />
         </div>
 
         {error && (
